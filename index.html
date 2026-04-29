@@ -1,0 +1,924 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Genie Earns You Money</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0a0a0f;
+      --bg2: #111118;
+      --bg3: #16161f;
+      --border: rgba(255,255,255,0.07);
+      --text: #f0f0f5;
+      --muted: #8888aa;
+      --accent: #7c5cfc;
+      --accent2: #c084fc;
+      --gold: #f5c542;
+      --green: #22d3a6;
+      --card-shadow: 0 4px 40px rgba(0,0,0,0.5);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* NOISE TEXTURE */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 1000;
+      opacity: 0.4;
+    }
+
+    /* GLOW ORBS */
+    .orb {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(120px);
+      pointer-events: none;
+      z-index: 0;
+    }
+    .orb-1 { width: 600px; height: 600px; top: -200px; left: -100px; background: radial-gradient(circle, rgba(124,92,252,0.15) 0%, transparent 70%); }
+    .orb-2 { width: 400px; height: 400px; top: 40%; right: -100px; background: radial-gradient(circle, rgba(192,132,252,0.1) 0%, transparent 70%); }
+    .orb-3 { width: 500px; height: 500px; bottom: -100px; left: 30%; background: radial-gradient(circle, rgba(34,211,166,0.07) 0%, transparent 70%); }
+
+    /* NAV */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      padding: 20px 40px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      background: rgba(10,10,15,0.7);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .logo {
+      font-weight: 800;
+      font-size: 20px;
+      letter-spacing: -0.5px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .nav-pill {
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      padding: 8px 18px;
+      border-radius: 100px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--muted);
+      cursor: default;
+    }
+
+    /* HERO */
+    .hero {
+      position: relative;
+      z-index: 1;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 140px 24px 80px;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(124,92,252,0.12);
+      border: 1px solid rgba(124,92,252,0.3);
+      border-radius: 100px;
+      padding: 6px 16px 6px 10px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--accent2);
+      margin-bottom: 32px;
+    }
+
+    .hero-badge .dot {
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 8px var(--green);
+      animation: pulse 2s ease infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+
+    h1 {
+      font-size: clamp(48px, 8vw, 96px);
+      font-weight: 900;
+      letter-spacing: -3px;
+      line-height: 1;
+      margin-bottom: 24px;
+    }
+
+    h1 .line1 { display: block; color: var(--text); }
+    h1 .line2 {
+      display: block;
+      background: linear-gradient(135deg, var(--gold) 0%, #f97316 50%, var(--accent2) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero-sub {
+      font-size: clamp(16px, 2vw, 20px);
+      color: var(--muted);
+      max-width: 560px;
+      line-height: 1.6;
+      margin-bottom: 48px;
+    }
+
+    .hero-cta-row {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-bottom: 80px;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      color: white;
+      border: none;
+      padding: 14px 32px;
+      border-radius: 100px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 8px 32px rgba(124,92,252,0.35);
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 12px 40px rgba(124,92,252,0.5); }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 14px 32px;
+      border-radius: 100px;
+      font-size: 16px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: border-color 0.2s, color 0.2s;
+    }
+    .btn-ghost:hover { border-color: var(--accent); color: var(--text); }
+
+    /* EARNINGS TICKER */
+    .earnings-ticker {
+      display: inline-flex;
+      align-items: center;
+      gap: 24px;
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px 28px;
+    }
+
+    .ticker-item {
+      text-align: center;
+    }
+    .ticker-item .amount {
+      font-size: 28px;
+      font-weight: 800;
+      color: var(--green);
+      letter-spacing: -1px;
+    }
+    .ticker-item .label {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .ticker-divider {
+      width: 1px;
+      height: 40px;
+      background: var(--border);
+    }
+
+    /* HOW IT WORKS */
+    .section {
+      position: relative;
+      z-index: 1;
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 100px 24px;
+    }
+
+    .section-label {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 16px;
+    }
+
+    .section-title {
+      font-size: clamp(32px, 5vw, 52px);
+      font-weight: 800;
+      letter-spacing: -2px;
+      line-height: 1.1;
+      margin-bottom: 16px;
+    }
+
+    .section-sub {
+      font-size: 18px;
+      color: var(--muted);
+      max-width: 500px;
+      line-height: 1.6;
+      margin-bottom: 64px;
+    }
+
+    /* STEPS */
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+    }
+
+    @media (max-width: 768px) {
+      .steps { grid-template-columns: 1fr; }
+      nav { padding: 16px 20px; }
+    }
+
+    .step-card {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 32px;
+      position: relative;
+      overflow: hidden;
+      transition: border-color 0.3s, transform 0.3s;
+    }
+    .step-card:hover { border-color: rgba(124,92,252,0.4); transform: translateY(-4px); }
+
+    .step-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+    .step-card:hover::before { opacity: 1; }
+
+    .step-num {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      color: var(--accent);
+      margin-bottom: 16px;
+    }
+
+    .step-icon {
+      font-size: 36px;
+      margin-bottom: 16px;
+      display: block;
+    }
+
+    .step-card h3 {
+      font-size: 20px;
+      font-weight: 700;
+      margin-bottom: 10px;
+      letter-spacing: -0.5px;
+    }
+
+    .step-card p {
+      font-size: 15px;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    /* TASK FEED */
+    .task-feed-wrapper {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      overflow: hidden;
+      box-shadow: var(--card-shadow);
+    }
+
+    .task-feed-header {
+      padding: 20px 24px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .task-feed-header .title {
+      font-weight: 600;
+      font-size: 15px;
+    }
+
+    .task-feed-header .sub {
+      font-size: 13px;
+      color: var(--muted);
+      margin-left: auto;
+    }
+
+    .task-item {
+      padding: 20px 24px;
+      border-bottom: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: 48px 1fr auto;
+      gap: 16px;
+      align-items: center;
+      transition: background 0.2s;
+    }
+    .task-item:last-child { border-bottom: none; }
+    .task-item:hover { background: rgba(255,255,255,0.02); }
+
+    .task-emoji {
+      width: 48px; height: 48px;
+      border-radius: 14px;
+      background: var(--bg3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      border: 1px solid var(--border);
+    }
+
+    .task-info h4 {
+      font-size: 15px;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .task-info .meta {
+      font-size: 13px;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .task-info .meta .tag {
+      background: rgba(124,92,252,0.12);
+      color: var(--accent2);
+      padding: 2px 8px;
+      border-radius: 100px;
+      font-size: 11px;
+      font-weight: 500;
+    }
+
+    .task-earn {
+      text-align: right;
+    }
+    .task-earn .amount {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--green);
+      letter-spacing: -0.5px;
+    }
+    .task-earn .type {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    /* PHONE MOCKUP */
+    .phone-section {
+      position: relative;
+      z-index: 1;
+      padding: 80px 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .phone {
+      width: 320px;
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 44px;
+      padding: 16px;
+      box-shadow: 0 40px 80px rgba(0,0,0,0.6), 0 0 0 1px rgba(255,255,255,0.05);
+      position: relative;
+    }
+
+    .phone-notch {
+      width: 100px;
+      height: 28px;
+      background: var(--bg);
+      border-radius: 0 0 20px 20px;
+      margin: 0 auto 16px;
+    }
+
+    .phone-screen {
+      border-radius: 32px;
+      background: var(--bg3);
+      overflow: hidden;
+      padding: 20px;
+    }
+
+    .phone-genie-badge {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+    .genie-avatar {
+      width: 40px; height: 40px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+    }
+    .genie-name { font-weight: 700; font-size: 14px; }
+    .genie-sub { font-size: 11px; color: var(--green); }
+
+    .phone-task-card {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 12px;
+    }
+
+    .phone-task-card .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .phone-task-card .category {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: var(--accent2);
+    }
+
+    .phone-task-card .payout {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--green);
+    }
+
+    .phone-task-card h4 {
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .phone-task-card p {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .phone-accept-btn {
+      width: 100%;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      border: none;
+      border-radius: 12px;
+      padding: 14px;
+      color: white;
+      font-size: 14px;
+      font-weight: 700;
+      margin-top: 16px;
+      cursor: pointer;
+    }
+
+    /* CATEGORIES */
+    .categories {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+      margin-top: 48px;
+    }
+
+    .cat-card {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+      transition: border-color 0.3s, transform 0.3s;
+    }
+    .cat-card:hover { border-color: rgba(124,92,252,0.4); transform: translateY(-4px); }
+
+    .cat-icon { font-size: 32px; margin-bottom: 12px; display: block; }
+    .cat-card h3 { font-size: 16px; font-weight: 700; margin-bottom: 6px; }
+    .cat-card p { font-size: 13px; color: var(--muted); line-height: 1.5; }
+    .cat-range {
+      display: inline-block;
+      margin-top: 12px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--green);
+    }
+
+    /* WAITLIST */
+    .waitlist-section {
+      position: relative;
+      z-index: 1;
+      padding: 100px 24px;
+      text-align: center;
+    }
+
+    .waitlist-card {
+      max-width: 580px;
+      margin: 0 auto;
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 32px;
+      padding: 64px 48px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .waitlist-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse at 50% -20%, rgba(124,92,252,0.15) 0%, transparent 60%);
+    }
+
+    .waitlist-card .content { position: relative; z-index: 1; }
+
+    .waitlist-card h2 {
+      font-size: 40px;
+      font-weight: 900;
+      letter-spacing: -2px;
+      margin-bottom: 16px;
+    }
+
+    .waitlist-card p {
+      font-size: 17px;
+      color: var(--muted);
+      line-height: 1.6;
+      margin-bottom: 32px;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 10px;
+      max-width: 400px;
+      margin: 0 auto;
+    }
+
+    .input-row input {
+      flex: 1;
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      border-radius: 100px;
+      padding: 14px 20px;
+      color: var(--text);
+      font-size: 15px;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .input-row input:focus { border-color: var(--accent); }
+    .input-row input::placeholder { color: var(--muted); }
+
+    /* FOOTER */
+    footer {
+      position: relative;
+      z-index: 1;
+      text-align: center;
+      padding: 40px 24px;
+      color: var(--muted);
+      font-size: 14px;
+      border-top: 1px solid var(--border);
+    }
+
+    footer strong { color: var(--text); }
+
+    /* DIVIDER */
+    .section-divider {
+      position: relative;
+      z-index: 1;
+      max-width: 1100px;
+      margin: 0 auto;
+      height: 1px;
+      background: var(--border);
+    }
+
+    /* FLOAT ANIMATION */
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-12px); }
+    }
+    .phone { animation: float 6s ease-in-out infinite; }
+
+    /* COUNTER ANIMATION */
+    @keyframes countup {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .earnings-ticker { animation: countup 1s ease 0.5s both; }
+  </style>
+</head>
+<body>
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+
+  <nav>
+    <div class="logo">🧞 Genie</div>
+    <div class="nav-pill">JellyJelly × Genie</div>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-badge">
+      <span class="dot"></span>
+      Now live on JellyJelly
+    </div>
+
+    <h1>
+      <span class="line1">Genie earns</span>
+      <span class="line2">you money.</span>
+    </h1>
+
+    <p class="hero-sub">
+      Say "Genie" on any JellyJelly video. Get a task. Complete it.
+      Earn real cash — from your neighborhood, on your schedule.
+    </p>
+
+    <div class="hero-cta-row">
+      <button class="btn-primary">Join the Waitlist</button>
+      <button class="btn-ghost">See how it works →</button>
+    </div>
+
+    <div class="earnings-ticker">
+      <div class="ticker-item">
+        <div class="amount">$847</div>
+        <div class="label">avg. monthly</div>
+      </div>
+      <div class="ticker-divider"></div>
+      <div class="ticker-item">
+        <div class="amount">2-4</div>
+        <div class="label">tasks / day</div>
+      </div>
+      <div class="ticker-divider"></div>
+      <div class="ticker-item">
+        <div class="amount">$5–50</div>
+        <div class="label">per task</div>
+      </div>
+      <div class="ticker-divider"></div>
+      <div class="ticker-item">
+        <div class="amount">15min</div>
+        <div class="label">avg. task time</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- HOW IT WORKS -->
+  <div class="section-divider"></div>
+  <section class="section">
+    <div class="section-label">How it works</div>
+    <h2 class="section-title">Simple as saying<br>one word.</h2>
+    <p class="section-sub">No app to download. No profile to set up. Just say "Genie" and tasks come to you.</p>
+
+    <div class="steps">
+      <div class="step-card">
+        <div class="step-num">STEP 01</div>
+        <span class="step-icon">🎬</span>
+        <h3>Say "Genie" on JellyJelly</h3>
+        <p>Record a JellyJelly video and say the word. Genie hears you through the firehose and activates instantly.</p>
+      </div>
+      <div class="step-card">
+        <div class="step-num">STEP 02</div>
+        <span class="step-icon">📲</span>
+        <h3>Get your daily task</h3>
+        <p>A micro-task drops to your chat. Could be a local coffee review, a product test, a quick survey. Always doable in under 30 minutes.</p>
+      </div>
+      <div class="step-card">
+        <div class="step-num">STEP 03</div>
+        <span class="step-icon">💸</span>
+        <h3>Complete it, get paid</h3>
+        <p>Submit your review, photo, or response. Cash hits your account same day. Stack tasks, stack earnings.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- TASK FEED -->
+  <div class="section-divider"></div>
+  <section class="section">
+    <div class="section-label">Live tasks</div>
+    <h2 class="section-title">Today's earning<br>opportunities.</h2>
+    <p class="section-sub">Real tasks, real payouts. Every day brings a fresh batch based on what's near you.</p>
+
+    <div class="task-feed-wrapper">
+      <div class="task-feed-header">
+        <span>✨</span>
+        <span class="title">Genie Tasks — Near You</span>
+        <span class="sub">Updated 2 min ago</span>
+      </div>
+
+      <div class="task-item">
+        <div class="task-emoji">☕</div>
+        <div class="task-info">
+          <h4>Review "Onyx Coffee Lab" (new location)</h4>
+          <div class="meta">
+            <span>Try any drink · Write 3-sentence review</span>
+            <span class="tag">Local Review</span>
+          </div>
+        </div>
+        <div class="task-earn">
+          <div class="amount">$12</div>
+          <div class="type">+ free coffee</div>
+        </div>
+      </div>
+
+      <div class="task-item">
+        <div class="task-emoji">🍕</div>
+        <div class="task-info">
+          <h4>Taste test: Roberta's new slice menu</h4>
+          <div class="meta">
+            <span>Order 1 slice · Rate 5 attributes</span>
+            <span class="tag">Food Review</span>
+          </div>
+        </div>
+        <div class="task-earn">
+          <div class="amount">$18</div>
+          <div class="type">+ meal reimbursed</div>
+        </div>
+      </div>
+
+      <div class="task-item">
+        <div class="task-emoji">🛍️</div>
+        <div class="task-info">
+          <h4>Walk-through: new Glossier popup on Spring St</h4>
+          <div class="meta">
+            <span>15-min visit · Short video walkthrough</span>
+            <span class="tag">Retail Audit</span>
+          </div>
+        </div>
+        <div class="task-earn">
+          <div class="amount">$25</div>
+          <div class="type">cash</div>
+        </div>
+      </div>
+
+      <div class="task-item">
+        <div class="task-emoji">🏋️</div>
+        <div class="task-info">
+          <h4>Drop-in class at Equinox (Hudson Yards)</h4>
+          <div class="meta">
+            <span>Attend 1 class · Submit 5-star or honest review</span>
+            <span class="tag">Fitness</span>
+          </div>
+        </div>
+        <div class="task-earn">
+          <div class="amount">$40</div>
+          <div class="type">+ class paid</div>
+        </div>
+      </div>
+
+      <div class="task-item">
+        <div class="task-emoji">📦</div>
+        <div class="task-info">
+          <h4>Unbox &amp; review: new Stanley collab drop</h4>
+          <div class="meta">
+            <span>Product shipped to you · 60-sec JellyJelly video</span>
+            <span class="tag">Product Review</span>
+          </div>
+        </div>
+        <div class="task-earn">
+          <div class="amount">$50</div>
+          <div class="type">+ keep the product</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PHONE MOCKUP + CATEGORIES -->
+  <div class="section-divider"></div>
+  <section class="section" style="display:grid; grid-template-columns: 1fr 1fr; gap:80px; align-items:center;">
+    <div>
+      <div class="section-label">Task categories</div>
+      <h2 class="section-title" style="margin-bottom:24px;">Every neighborhood.<br>Every niche.</h2>
+      <p style="color:var(--muted);font-size:17px;line-height:1.6;margin-bottom:40px;">
+        Genie knows what's near you. Coffee shop opening down the block?
+        New restaurant needing reviews? Product launch in your city?
+        You're already there — Genie just pays you to notice.
+      </p>
+
+      <div class="categories" style="grid-template-columns: repeat(2, 1fr);">
+        <div class="cat-card">
+          <span class="cat-icon">☕</span>
+          <h3>Food &amp; Drink</h3>
+          <p>Reviews, taste tests, new openings</p>
+          <span class="cat-range">$8–$30</span>
+        </div>
+        <div class="cat-card">
+          <span class="cat-icon">🛍️</span>
+          <h3>Retail Audits</h3>
+          <p>Store visits, display checks, mystery shopping</p>
+          <span class="cat-range">$15–$45</span>
+        </div>
+        <div class="cat-card">
+          <span class="cat-icon">📦</span>
+          <h3>Product Reviews</h3>
+          <p>Unboxings, long-term reviews, comparisons</p>
+          <span class="cat-range">$20–$50</span>
+        </div>
+        <div class="cat-card">
+          <span class="cat-icon">📍</span>
+          <h3>Local Intel</h3>
+          <p>Construction updates, neighborhood changes</p>
+          <span class="cat-range">$5–$20</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="phone-section" style="padding:0;">
+      <div class="phone">
+        <div class="phone-notch"></div>
+        <div class="phone-screen">
+          <div class="phone-genie-badge">
+            <div class="genie-avatar">🧞</div>
+            <div>
+              <div class="genie-name">Genie</div>
+              <div class="genie-sub">● New task ready</div>
+            </div>
+          </div>
+
+          <div class="phone-task-card">
+            <div class="header">
+              <span class="category">Local Review</span>
+              <span class="payout">$12</span>
+            </div>
+            <h4>☕ Try the coffee down the block</h4>
+            <p>Onyx Coffee Lab opened a new location 2 blocks away. Order any drink. Leave an honest review. Earn $12 + your drink is on us.</p>
+          </div>
+
+          <div style="display:flex;gap:8px;font-size:12px;color:var(--muted);align-items:center;margin-bottom:12px;">
+            <span>⏱ ~15 min</span>
+            <span>•</span>
+            <span>📍 0.2 miles away</span>
+            <span>•</span>
+            <span style="color:var(--green);">3 spots left</span>
+          </div>
+
+          <button class="phone-accept-btn">Accept Task →</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- WAITLIST -->
+  <div class="section-divider"></div>
+  <section class="waitlist-section">
+    <div class="waitlist-card">
+      <div class="content">
+        <div class="section-label" style="margin-bottom:16px;">Early access</div>
+        <h2>Get paid to<br>live your life.</h2>
+        <p>
+          Genie tasks launch in select cities first. Drop your info —
+          we'll hit you when it's live in your neighborhood.
+        </p>
+        <div class="input-row">
+          <input type="email" placeholder="your@email.com">
+          <button class="btn-primary" style="white-space:nowrap;">Notify me</button>
+        </div>
+        <p style="font-size:13px;margin-top:20px;color:var(--muted);">No spam. Just your first task drop.</p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <strong>Genie × JellyJelly</strong> — You say it. Genie ships it. Now it pays you too.
+    <br><br>
+    <span style="font-size:12px;">Built by <strong>@iqram</strong> · Powered by JellyGenie</span>
+  </footer>
+
+</body>
+</html>
